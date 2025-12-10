@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake Game (WASD)</title>
+<style>
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #111;
+    color: white;
+    font-family: sans-serif;
+    margin: 0;
+    height: 100vh;
+    justify-content: center;
+  }
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  button {
+    padding: 5px 15px;
+    font-size: 16px;
+  }
+  canvas {
+    background: #000;
+    display: block;
+    margin-bottom: 10px;
+  }
+  #gameOverMsg {
+    color: red;
+    font-size: 18px;
+    margin-top: 5px;
+    height: 24px;
+  }
+</style>
+</head>
+<body>
+
+<div class="controls">
+  <label>Qiyinchilik:
+    <select id="difficulty">
+      <option value="easy">Oson</option>
+      <option value="medium">O‘rtacha</option>
+      <option value="hard">Qiyin</option>
+    </select>
+  </label>
+  <button id="startBtn">Boshlash</button>
+</div>
+
+<div>Ballar: <span id="score">0</span></div>
+<canvas id="game" width="400" height="400"></canvas>
+<div id="gameOverMsg"></div>
+<button id="playAgainBtn" style="display:none;">Play Again</button>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+
+const CELL_SIZE = 20;
+const WIDTH = canvas.width;
+const HEIGHT = canvas.height;
+
+let snake = [];
+let dx = CELL_SIZE;
+let dy = 0;
+let food = {};
+let score = 0;
+let interval;
+let tongueVisible = false;
+let tongueInterval;
+let speed = 100;
+
+// Elementlar
+const scoreEl = document.getElementById('score');
+const difficultyEl = document.getElementById('difficulty');
+const startBtn = document.getElementById('startBtn');
+const gameOverMsg = document.getElementById('gameOverMsg');
+const playAgainBtn = document.getElementById('playAgainBtn');
+
+function initSnake() {
+  snake = [];
+  for(let i = 0; i < 6; i++){
+    snake.push({x: 160 - i*CELL_SIZE, y: 160});
+  }
+}
+
+function placeFood() {
+  food = {
+    x: Math.floor(Math.random() * WIDTH / CELL_SIZE) * CELL_SIZE,
+    y: Math.floor(Math.random() * HEIGHT / CELL_SIZE) * CELL_SIZE
+  };
+}
+
+function drawApple(x, y) {
+  // Qizil aylana
+  ctx.fillStyle = 'red';
+  ctx.beginPath();
+  ctx.arc(x + CELL_SIZE/2, y + CELL_SIZE/2, CELL_SIZE/2, 0, Math.PI*2);
+  ctx.fill();
+
+  // Tepasi jigarrang shoh
+  ctx.fillStyle = 'sienna';
+  ctx.fillRect(x + CELL_SIZE/2 - 2, y - 4, 4, 6);
+}
+
+function draw() {
+  ctx.clearRect(0,0,WIDTH,HEIGHT);
+
+  // Taom
+  drawApple(food.x, food.y);
+
+  // Ilon
+  snake.forEach((seg, index) => {
+    if(index === 0){
+      // Bosh
+      ctx.fillStyle = 'lime';
+      ctx.fillRect(seg.x, seg.y, CELL_SIZE, CELL_SIZE);
+
+      // Ko‘zlar
+      ctx.fillStyle = 'black';
+      ctx.beginPath();
+      ctx.arc(seg.x + 5, seg.y + 7, 2, 0, Math.PI*2);
+      ctx.arc(seg.x + 15, seg.y + 7, 2, 0, Math.PI*2);
+      ctx.fill();
+
+      // Tili har 5 soniyada
+      if(tongueVisible){
+        ctx.fillStyle = 'red';
+        ctx.fillRect(seg.x + 8, seg.y + 15, 4, 6);
+      }
+
+    } else {
+      // Tanasi
+      ctx.fillStyle = 'lime';
+      ctx.fillRect(seg.x, seg.y, CELL_SIZE, CELL_SIZE);
+    }
+  });
+}
+
+function update() {
+  const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+  snake.unshift(head);
+
+  // Taom yeyish
+  if(head.x === food.x && head.y === food.y){
+    score++;
+    scoreEl.textContent = score;
+    placeFood();
+  } else {
+    snake.pop();
+  }
+
+  // O'yinni tugatish shartlari
+  if(head.x < 0 || head.x >= WIDTH || head.y < 0 || head.y >= HEIGHT ||
+     snake.slice(1).some(seg => seg.x === head.x && seg.y === head.y)){
+    clearInterval(interval);
+    clearInterval(tongueInterval);
+    gameOverMsg.textContent = 'O\'yin tugadi! Ballar: ' + score;
+    playAgainBtn.style.display = 'inline-block';
+  }
+}
+let paused = false; // pauza holati
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'w' && dy === 0){ dx = 0; dy = -CELL_SIZE; }
+  else if(e.key === 's' && dy === 0){ dx = 0; dy = CELL_SIZE; }
+  else if(e.key === 'a' && dx === 0){ dx = -CELL_SIZE; dy = 0; }
+  else if(e.key === 'd' && dx === 0){ dx = CELL_SIZE; dy = 0; }
+  else if(e.code === 'Space'){ // pauza toggle
+    paused = !paused;
+    if(paused){
+      clearInterval(interval);
+      clearInterval(tongueInterval);
+      gameOverMsg.textContent = 'PAUZA';
+    } else {
+      // Pauzadan chiqish
+      gameOverMsg.textContent = '';
+      tongueInterval = setInterval(toggleTongue, 5000);
+      interval = setInterval(() => { update(); draw(); }, speed);
+    }
+  }
+});
+function setDifficulty() {
+  const level = difficultyEl.value;
+  if(level === 'easy') speed = 200;
+  else if(level === 'medium') speed = 100;
+  else if(level === 'hard') speed = 50;
+}
+
+function toggleTongue() {
+  tongueVisible = !tongueVisible;
+}
+
+function startGame() {
+  clearInterval(interval);
+  clearInterval(tongueInterval);
+  gameOverMsg.textContent = '';
+  playAgainBtn.style.display = 'none';
+  setDifficulty();
+  initSnake();
+  placeFood();
+  dx = CELL_SIZE;
+  dy = 0;
+  score = 0;
+  scoreEl.textContent = score;
+  tongueVisible = false;
+
+  // Tongue toggle har 5 soniyada
+  tongueInterval = setInterval(toggleTongue, 5000);
+
+  interval = setInterval(() => { update(); draw(); }, speed);
+}
+
+startBtn.addEventListener('click', startGame);
+playAgainBtn.addEventListener('click', startGame);
+
+</script>
+</body>
+</html>

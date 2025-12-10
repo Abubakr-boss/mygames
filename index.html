@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mening Loyihalarim</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family: Arial, sans-serif; }
+    body { background:#000; color:#fff; display:flex; justify-content:center; align-items:flex-start; padding-top:80px; min-height:100vh; }
+
+    h1 { 
+      position: fixed; top:20px; left:50%; transform: translateX(-50%); 
+      font-size:32px; color:white; text-align:center; z-index:10;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      width: 90%;
+    }
+
+    .thumb {
+      background:#111;
+      padding:10px;
+      border-radius:10px;
+      cursor:pointer;
+      transition:0.3s;
+      border:2px solid #222;
+      height:260px;                   
+      display:flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      background-size:55%;            
+      background-position:center;
+      background-repeat:no-repeat;
+    }
+
+    .thumb:hover { transform: scale(1.05); border-color: #0f0; }
+
+    .thumb p {
+      margin-top:10px;
+      text-align:center;
+      background:#000a;
+      width:100%;
+      padding:5px 0;
+      border-radius:6px;
+    }
+
+    .viewer {
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.95);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .viewer iframe {
+      width:90%;
+      height:80%;
+      border:none;
+      border-radius:8px;
+      background:white;
+    }
+
+    .back {
+      margin-top:20px;
+      padding:10px 25px;
+      background:#111;
+      color:white;
+      border:none;
+      cursor:pointer;
+      border-radius:8px;
+      font-size:18px;
+      transition: 0.3s;
+    }
+    .back:hover { background:#222; }
+  </style>
+</head>
+<body>
+
+<h1>Bosh menyu</h1>
+
+<div class="grid">
+
+  <div class="thumb" onclick="openProject('project1.html')">
+    <iframe src="project1.html"></iframe>
+    <p>Loyiha 1</p>
+  </div>
+
+  <div class="thumb" onclick="openProject('project2.html')">
+    <iframe src="project2.html"></iframe>
+    <p>Loyiha 2</p>
+  </div>
+
+  <div class="thumb" onclick="openProject('ss.html')" 
+       style="background-image:url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEkI2L3rsK4evPl3z8kUhg2wCR-T2RrweFIQ&s');">
+    <p>Iloncha</p>
+  </div>
+
+  <div class="thumb" onclick="openProject('tetris.html')"
+       style="background-image:url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTUx8HEf3Dx1be5AcwsxbDXYDNFIDYH4unOpQ&s');">
+    <p>Tetris O‘yini</p>
+  </div>
+
+  <div class="thumb" onclick="openProject('op.html')"
+       style="background-image:url('https://c8.alamy.com/comp/2G3KD5N/illustration-of-doodle-tic-tac-toe-game-2G3KD5N.jpg');">
+    <p>Tic-Tac-Toe</p>
+  </div>
+
+  <div class="thumb" onclick="openProject('project4.html')"
+       style="background-image:url('Снимок экрана 2025-12-10 151026.png');">
+    <p>Hangman</p>
+  </div>
+
+  <div class="thumb" onclick="openProject('shaxmat.html')" 
+       style="background-image:url('Снимок экрана 2025-12-10 153434.png');">
+    <p>Shaxmat</p>
+  </div>
+
+</div>
+
+<div class="viewer" id="viewer">
+  <iframe id="full"></iframe>
+  <button class="back" onclick="closeViewer()">Orqaga qaytish</button>
+</div>
+
+<script>
+  function openProject(page){
+    document.getElementById('viewer').style.display='flex';
+    document.getElementById('full').src=page;
+  }
+  function closeViewer(){
+    document.getElementById('viewer').style.display='none';
+    document.getElementById('full').src="";
+  }
+</script>
+
+</body>
+</html>
